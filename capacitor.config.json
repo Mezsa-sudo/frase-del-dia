@@ -1,0 +1,6 @@
+{
+  "appId": "com.frasedeldia.app",
+  "appName": "Frase del día",
+  "webDir": "www",
+  "plugins": { "LocalNotifications": { "iconColor": "#8e44ad" } }
+}

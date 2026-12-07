@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frase del día</title>
+<style>
+:root{--h:275;--bg:hsl(var(--h) 55% 95%);--bg2:hsl(calc(var(--h) + 25) 70% 88%);--card:hsl(var(--h) 60% 99%);--ink:hsl(var(--h) 45% 14%);--mut:hsl(var(--h) 18% 40%);--acc:hsl(var(--h) 65% 46%);--line:hsl(var(--h) 40% 84%);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:hsl(var(--h) 45% 8%);--bg2:hsl(calc(var(--h) + 25) 55% 15%);--card:hsl(var(--h) 35% 13%);--ink:hsl(var(--h) 50% 95%);--mut:hsl(var(--h) 20% 68%);--acc:hsl(var(--h) 95% 72%);--line:hsl(var(--h) 30% 24%)}}
+:root[data-theme="dark"]{--bg:hsl(var(--h) 45% 8%);--bg2:hsl(calc(var(--h) + 25) 55% 15%);--card:hsl(var(--h) 35% 13%);--ink:hsl(var(--h) 50% 95%);--mut:hsl(var(--h) 20% 68%);--acc:hsl(var(--h) 95% 72%);--line:hsl(var(--h) 30% 24%)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);background:linear-gradient(160deg,var(--bg),var(--bg2)) fixed;color:var(--ink);font-family:Georgia,"Times New Roman",serif;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:640px}
+.date{font:600 13px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:center;margin:8px 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:14px;padding:32px 26px}
+.badge{display:inline-block;font:600 12px/1 system-ui,sans-serif;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:5px 11px;margin-bottom:18px}
+blockquote{margin:0;font-size:clamp(22px,5.5vw,32px);line-height:1.35}
+.who{margin-top:22px;font:600 15px/1.4 system-ui,sans-serif}
+.who span{display:block;color:var(--mut);font-weight:400}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
+button{font:600 14px system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:10px 16px;cursor:pointer}
+button.on,button.main{background:var(--acc);color:#fff;border-color:var(--acc)}
+.note{text-align:center;color:var(--mut);font:13px system-ui,sans-serif;margin-top:18px}
+.cd{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-top:22px;font:14px system-ui,sans-serif;color:var(--mut)}
+.cd b{font:700 28px ui-monospace,Menlo,monospace;color:var(--acc);font-variant-numeric:tabular-nums}
+.disc{margin-top:36px}
+.disc h2{font:700 19px system-ui,sans-serif;margin:0 0 12px}
+.disc small{color:var(--mut);font-weight:400;font-size:14px;margin-left:6px}
+.tabs{justify-content:flex-start;margin:0 0 14px}
+.item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+.item q{display:block;font-size:18px;line-height:1.4;quotes:none}
+.item .m{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font:13px system-ui,sans-serif;color:var(--mut)}
+.item .m b{color:var(--ink)}
+.empty{color:var(--mut);font:14px system-ui,sans-serif}
+.set{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:22px;font:14px system-ui,sans-serif;color:var(--mut)}
+.set[hidden]{display:none}
+.set input{font:600 14px system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+</style>
+</head>
+<body>
+<main>
+<div class="date" id="date"></div>
+<div class="card">
+<div class="badge" id="badge"></div>
+<blockquote id="q"></blockquote>
+<div class="who" id="who"></div>
+</div>
+<div class="cd"><span>Nueva frase en</span><b id="cd">--:--:--</b></div>
+<div class="note" id="note"></div>
+<div class="set" id="set" hidden><span>Aviso diario a las</span><input type="time" id="hora" value="08:00"><button class="main" id="bell">Activar avisos</button></div>
+<section class="disc"><h2>Frases descubiertas<small id="cnt"></small></h2><div class="bar tabs" id="tabs"></div><div id="list"></div></section>
+</main>
+<script>
+const T={d:"Darlo todo",m:"Motivación",r:"Reflexión",x:"Random"};
+const P=[
+["Black Clover","Magna Swing","d","¡Un verdadero hombre no retrocede ante nada!"],
+["Black Clover","Magna Swing","d","¡No subestimes a un campesino que no tiene nada que perder!"],
+["Black Clover","Magna Swing","d","¡Ahora estamos en igualdad de condiciones, maldito!"],
+["Black Clover","Magna Swing","m","¡Ese es el espíritu de los Toros Negros!"],
+["Black Clover","Yami Sukehiro","d","Supera tus límites. Aquí y ahora."],
+["Black Clover","Yami Sukehiro","x","Si mueres antes de tiempo, te mato."],
+["Black Clover","Yami Sukehiro","x","Espérenme un segundo, voy al baño y volvemos a pelear."],
+["Black Clover","Asta","m","¡Mi magia es nunca rendirme!"],
+["Black Clover","Asta","m","¡Incluso sin magia, me convertiré en el Rey Mago!"],
+["Black Clover","Luck Voltia","x","¡Peleemos, peleemos, peleemos!"],
+["Until Then","Catherine Portillo","r","Me encanta cuando llueve, siento que todo se calma un poco."],
+["Until Then","Catherine Portillo","r","No tienes que cargar con todo tú solo, ¿sabes?"],
+["Until Then","Catherine Portillo","x","¡Vamos, Mark! No te quedes ahí parado."],
+["Until Then","Catherine Portillo","r","A veces solo quiero que las cosas sigan como antes."],
+["Until Then","Mark Borja","r","Ojalá hubiera prestado más atención cuando todavía estabas aquí."],
+["Until Then","Mark Borja","m","...pero una parte de mi... quiere creer que el mundo aun no se ha acabado."],
+["Jujutsu Kaisen","Naoya Zenin","d","Que cruel. acaso no tienes corazon?"],
+["Jujutsu Kaisen","Naoya Zenin","d","Un segundo son veinticuatro cuadros. Si no sigues el ritmo, mueres."],
+["Jujutsu Kaisen","Naoya Zenin","x","Yo soy el único digno de estar al lado de ellos."],
+["Jujutsu Kaisen","Satoru Gojo","d","En el cielo y en la tierra, yo soy el único honrado."],
+["Jujutsu Kaisen","Satoru Gojo","m","No te preocupes, soy el más fuerte."],
+["Jujutsu Kaisen","Satoru Gojo","r","Morir para ganar y arriesgarlo todo para ganar son cosas muy distintas."],
+["Jujutsu Kaisen","Satoru Gojo","d","Tengo que lucirme, mis alumnos me estan viendo!"],
+["Jujutsu Kaisen","Ryomen Sukuna","x","Me has encantado, Megumi Fushiguro."],
+["Jujutsu Kaisen","Ryomen Sukuna","d","Conoce tu lugar, necio."],
+["Jujutsu Kaisen","Aoi Todo","x","¿Qué tipo de mujeres son tu tipo?"],
+["Jujutsu Kaisen","Kento Nanami","x","El trabajo es una mierda."],
+["Murder Drones","Uzi Doorman","x","¡Bite me!"],
+["Murder Drones","Uzi Doorman","d","Perdooooon, solo yo estoy aqui ahora. podran gustarme cosas super tontas pero YO SOY LIBREEEEEEEEEEEEEEE"],
+["Murder Drones","Uzi Doorman","x","Soy una rebelde, papá, no lo entenderías."],
+["Murder Drones","N","x","¡Me encanta hacer cualquier cosa!"],
+["Murder Drones","N","x","Perdón por intentar matarte antes, ¿podemos ser amigos?"],
+["Murder Drones","Cyn","x","Hola uzi, Hola N =)"],
+["Hollow Knight","Hornet","x","¡Shaw!"],
+["Hollow Knight","Hornet","m","¡Git gud!"],
+["Hollow Knight","Hornet","x","¡Hegale!"],
+["Hollow Knight","Hornet","d","Soy Hija de hallownest"],
+["Hollow Knight","Grimm","d","Baila conmigo, amigo mío. ¡Que arda la pesadilla!"],
+["Hollow Knight","Zote","m","Precepto uno: Gana siempre tus batallas."],
+["Hollow Knight","Zote","x","Precepto doce: Nunca duermas con un enemigo cerca."],
+["Undertale / Deltarune","Papyrus","m","¡Nyeh heh heh! ¡Yo, el gran Papyrus, creo en ti!"],
+["Undertale / Deltarune","Jevil","x","¡Puedo hacer cualquier cosa! ¡Caos, caos!"],
+["Undertale / Deltarune","Spamton","x","¡ES TU OPORTUNIDAD DE SER UN [[BIG SHOT]]!"],
+["Undertale / Deltarune","Susie","r","Nadie elige quién es en este mundo."],
+["Undertale / Deltarune","Gerson Boom","r","Como crees que termino?.. No, mejor dicho COMO QUIERES QUE TERMINE?"],
+["Frieren","Frieren","r","Los humanos viven tan poco... ojalá lo hubiera conocido mejor."],
+["Frieren","Frieren","r","Aquel que más magia oculta es quien sobrevive."],
+["Frieren","Frieren","x","¡Está oscuro aquí adentro! ¡Qué miedo!"],
+["Frieren","Himmel","m","No importa qué tan pequeño sea el cambio, si salvas a alguien, vale la pena."],
+["Frieren","Himmel","m","Eso es lo que habría hecho el héroe Himmel."],
+["Frieren","Stark","d","No soy valiente, solo estoy aterrorizado intentando cumplir mi parte."],
+["The Owl House","Eda Clawthorne","m","Los raros tienen que mantenerse unidos."],
+["The Owl House","Luz Noceda","r","Lo único que siempre quise fue que me entendieran."],
+["The Owl House","King","x","¡Weh!"],
+["The Owl House","King","x","¡Soy el rey de los demonios! ¡Temed mi ira!"],
+["Sonic","Sonic","x","¡Demasiado lento!"],
+["Sonic","Sonic","m","Lo que ves es lo que hay: solo un tipo que ama la aventura."],
+["Sonic","Shadow","d","Si el mundo elige convertirse en mi enemigo, pelearé como siempre lo he hecho."],
+["Sonic","Shadow","x","Soy la forma de vida definitiva."],
+["Naruto","Rock Lee","m","El trabajo duro le gana al talento natural cuando el talento no trabaja duro."],
+["Naruto","Might Guy","d","¡El poder de la juventud!"],
+["Naruto","Kakashi Hatake","r","Quienes rompen las reglas son escoria, pero quienes abandonan a sus amigos son peor que la escoria."],
+["Naruto","Naruto Uzumaki","m","¡Nunca retrocedo a mi palabra, ese es mi camino ninja!"],
+["One Piece","Monkey D. Luffy","m","¡Voy a ser el Rey de los Piratas!"],
+["One Piece","Roronoa Zoro","r","Las cicatrices en la espalda son la vergüenza de un espadachín."],
+["One Piece","Roronoa Zoro","d","Aquí no pasó nada."],
+["Cyberpunk: Edgerunners","David Martinez","d","¡Estoy construido diferente!"],
+["Cyberpunk: Edgerunners","David Martinez","m","No importa lo que pase, llegaré a lo más alto de la torre Arasaka."],
+["Cyberpunk: Edgerunners","David Martinez","m","Mirame mamá, estoy en la cima de la torre Arasaka."],
+["Demon Slayer","Kyojuro Rengoku","m","¡MANTÉN TU CORAZÓN ARDIENDO Y SUPERA TUS LÍMITES!"],
+["Demon Slayer","Kyojuro Rengoku","d","¡Cumpliré con mi deber! ¡Nadie aquí va a morir!"],
+["Demon Slayer","Zenitsu Agatsuma","x","SEPTIMA POSTURA: DIOS DEL TRUENO EN LLAMAS"],
+["Bleach","Ichigo Kurosaki","m","Si el destino es un engranaje, entonces nosotros seremos la fuerza que lo rompa."],
+["Bleach","Sosuke Aizen","r","La admiración es el sentimiento más alejado de la comprensión."],
+["Dragon Ball","Goku","x","¡Hola, soy Goku!"],
+["Dragon Ball","Goku","d","¡Kamehameha!"],
+["Dragon Ball","Vegeta","d","¡Eres un insecto!"],
+["Dragon Ball","Vegeta","m","Un guerrero saiyajin nunca se rinde."],
+["Mob Psycho 100","Reigen Arataka","r","Si no quieres hacerlo, no lo hagas. Está bien huir cuando la situación lo amerita."],
+["Mob Psycho 100","Reigen Arataka","x","La contraseña es: PONTE A BUSCAR TRABAJOOO"],
+["Vinland Saga","Thorfinn","r","No tengo enemigos. Nadie tiene enemigos."],
+["Vagabond","Miyamoto Musashi","r","Invencible es solo una palabra."],
+["Nine Sols","Yi","r","El camino del Tao exige cortar todo lo que te ata al pasado."],
+["Nine Sols","Yi","r","Tu me salvaste a mi"],
+["Nine Sols","Yi","r","No sabia que despertaría 500 años despues"],
+["Nine Sols","Jiequán","r","Los heroes se forjan en agonía"],
+["Unico","Julian Meza","m","Y si la lluvia no puede hablar, Con mi musica hare que cante"],
+["Unico","Julian Meza","r","La cosa no es correr a su lado, sino volar al lado de ellos"],
+["Unico","Julian Meza","x","J, sale hacer otro juego del sixseven?"],
+["Unico","Julian Meza","x","No sabes cuanto amo la lluvia"],
+["Unico","Julian Meza","r","Aveces queda decir que culia, y seguir adelante nomas"],
+["Unico","GottamChess","x","HE SACRIFICES THE ROOOOK !!"]
+];
+const $=id=>document.getElementById(id);
+let filter="all";
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const D0=Math.floor(Date.UTC(2026,11,6)/864e5);
+function todayK(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)-D0}
+function idxAt(k){
+const n=P.length,cycle=Math.floor(k/n),pos=((k%n)+n)%n;
+const a=[...P.keys()],r=rng(cycle+12345);
+for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+if(cycle===0){const m=Math.floor(r()*4),f=a.indexOf(m);[a[0],a[f]]=[a[f],a[0]]}
+return a[pos]}
+function dailyIndex(){return idxAt(todayK())}
+function show(i,label){
+const p=P[i];
+$("q").textContent="“"+p[3]+"”";
+$("who").textContent="";
+$("who").append("Dueño: "+p[1]);
+const s=document.createElement("span");s.textContent="De: "+p[0];$("who").append(s);
+$("badge").textContent=T[p[2]];
+$("note").textContent=label}
+function showToday(){show(dailyIndex(),"Una frase por día. Mañana habrá otra.")}
+$("date").textContent=new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+let tab="all",shownK=-1;
+function renderDisc(){
+const k=todayK(),seen=[],set=new Set();
+for(let i=0;i<=k;i++){const x=idxAt(i);if(!set.has(x)){set.add(x);seen.push([x,i])}}
+seen.reverse();
+$("cnt").textContent=set.size+" de "+P.length;
+$("tabs").textContent="";
+[["all","Todas"],["d","Darlo todo"],["x","Random"],["r","Reflexión"],["m","Motivación"]].forEach(([f,l])=>{
+const tot=P.filter(p=>f==="all"||p[2]===f).length,got=seen.filter(s=>f==="all"||P[s[0]][2]===f).length;
+const b=document.createElement("button");b.textContent=l+" "+got+"/"+tot;if(f===tab)b.className="on";
+b.onclick=()=>{tab=f;renderDisc()};$("tabs").append(b)});
+const L=$("list");L.textContent="";
+const rows=seen.filter(s=>tab==="all"||P[s[0]][2]===tab);
+if(!rows.length){const e=document.createElement("div");e.className="empty";e.textContent="Todavía no descubriste frases de este tipo.";L.append(e)}
+rows.forEach(([x,i])=>{
+const p=P[x],e=document.createElement("div");e.className="item";
+const q=document.createElement("q");q.textContent="“"+p[3]+"”";
+const m=document.createElement("div");m.className="m";
+[["Dueño",p[1]],["De",p[0]],["Tipo",T[p[2]]],["Día "+(i+1),new Date((D0+i)*864e5).toLocaleDateString("es",{day:"numeric",month:"short",timeZone:"UTC"})]].forEach(([a,v])=>{const s=document.createElement("span"),bb=document.createElement("b");bb.textContent=a+": ";s.append(bb,v);m.append(s)});
+e.append(q,m);L.append(e)})}
+function renderAll(){
+shownK=todayK();
+document.documentElement.style.setProperty("--h",250+Math.floor(rng(shownK+D0+777)()*60));
+$("date").textContent=new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+showToday();renderDisc()}
+function tick(){
+if(todayK()!==shownK)renderAll();
+const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000)),f=v=>String(v).padStart(2,"0");
+$("cd").textContent=f(Math.floor(s/3600))+":"+f(Math.floor(s%3600/60))+":"+f(s%60)}
+renderAll();tick();setInterval(tick,1000);
+</script>
+<script>
+(async()=>{try{
+const DL={d:"¡a darlo todo!",m:"te motiva",r:"te hace pensar",x:"dice algo random"};
+const CP=(window.Capacitor&&window.Capacitor.Plugins)||{},LN=CP.LocalNotifications,PR=CP.Preferences;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+const entry=i=>{const p=P[i];return{q:p[3],w:"De: "+p[0],t:p[1]+" "+DL[p[2]]}};
+const keyOf=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+async function scheduleN(){
+let pm=await LN.checkPermissions();
+if(pm.display!=="granted")pm=await LN.requestPermissions();
+if(pm.display!=="granted"){ls("notif","0");return}
+await LN.createChannel({id:"frase",name:"Frase del día",importance:4,visibility:1});
+const pend=await LN.getPending();
+if(pend.notifications.length)await LN.cancel(pend);
+const [h,mi]=(ls("hora")||"08:00").split(":").map(Number),now=new Date(),list=[];
+for(let j=0;j<30;j++){
+const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+j,h,mi);
+if(at<=now)continue;
+const e=entry(idxAt(todayK()+j)),txt="“"+e.q+"”";
+list.push({id:j+1,title:e.t,body:txt,largeBody:txt+"\n"+e.w,summaryText:e.w,channelId:"frase",schedule:{at,allowWhileIdle:true}})}
+if(list.length)await LN.schedule({notifications:list})}
+if(PR){const o={};for(let j=0;j<30;j++)o[keyOf(j)]=entry(idxAt(todayK()+j));await PR.set({key:"widget",value:JSON.stringify(o)})}
+if(LN){
+$("set").hidden=false;$("hora").value=ls("hora")||"08:00";
+const on=()=>ls("notif")==="1";
+$("bell").textContent=on()?"Avisos activados ✓":"Activar avisos";
+$("bell").onclick=async()=>{ls("hora",$("hora").value);ls("notif","1");await scheduleN();$("bell").textContent=on()?"Avisos activados ✓":"Activar avisos"};
+$("hora").onchange=()=>{ls("hora",$("hora").value);if(on())scheduleN()};
+if(on())scheduleN()}
+}catch(e){console.error(e)}})();
+</script>
+</body>
+</html>

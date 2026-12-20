@@ -37,6 +37,8 @@ button.on,button.main{background:var(--acc);color:#fff;border-color:var(--acc)}
 .set{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:22px;font:14px system-ui,sans-serif;color:var(--mut)}
 .set[hidden]{display:none}
 .set input{font:600 14px system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.cat{display:block;margin:0 0 14px;font:600 14px system-ui,sans-serif;color:var(--mut)}
+.cat select{font:600 14px system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-left:6px;max-width:70%}
 </style>
 </head>
 <body>
@@ -50,7 +52,8 @@ button.on,button.main{background:var(--acc);color:#fff;border-color:var(--acc)}
 <div class="cd"><span>Nueva frase en</span><b id="cd">--:--:--</b></div>
 <div class="note" id="note"></div>
 <div class="set" id="set" hidden><span>Aviso diario a las</span><input type="time" id="hora" value="08:00"><button class="main" id="bell">Activar avisos</button></div>
-<section class="disc"><h2>Frases descubiertas<small id="cnt"></small></h2><div class="bar tabs" id="tabs"></div><div id="list"></div></section>
+<section class="disc"><h2>Frases descubiertas<small id="cnt"></small></h2><label class="cat">Categoría: <select id="srcsel"></select></label>
+<div class="bar tabs" id="tabs"></div><div id="list"></div></section>
 </main>
 <script>
 const T={d:"Darlo todo",m:"Motivación",r:"Reflexión",x:"Random"};
@@ -170,20 +173,25 @@ $("badge").textContent=T[p[2]];
 $("note").textContent=label}
 function showToday(){show(dailyIndex(),"Una frase por día. Mañana habrá otra.")}
 $("date").textContent=new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-let tab="all",shownK=-1;
+let tab="all",src="all",shownK=-1;
 function renderDisc(){
 const k=todayK(),seen=[],set=new Set();
 for(let i=0;i<=k;i++){const x=idxAt(i);if(!set.has(x)){set.add(x);seen.push([x,i])}}
 seen.reverse();
 $("cnt").textContent=set.size+" de "+P.length;
 $("tabs").textContent="";
+const sel=$("srcsel"),so=[["all","Todas ("+set.size+"/"+P.length+")"]];
+[...new Set(P.map(p=>p[0]))].forEach(o=>so.push([o,o+" ("+seen.filter(s=>P[s[0]][0]===o).length+"/"+P.filter(p=>p[0]===o).length+")"]));
+sel.textContent="";
+so.forEach(([v,l])=>{const op=document.createElement("option");op.value=v;op.textContent=l;if(v===src)op.selected=true;sel.append(op)});
+sel.onchange=()=>{src=sel.value;renderDisc()};
 [["all","Todas"],["d","Darlo todo"],["x","Random"],["r","Reflexión"],["m","Motivación"]].forEach(([f,l])=>{
-const tot=P.filter(p=>f==="all"||p[2]===f).length,got=seen.filter(s=>f==="all"||P[s[0]][2]===f).length;
+const ok=p=>src==="all"||p[0]===src,tot=P.filter(p=>ok(p)&&(f==="all"||p[2]===f)).length,got=seen.filter(s=>ok(P[s[0]])&&(f==="all"||P[s[0]][2]===f)).length;
 const b=document.createElement("button");b.textContent=l+" "+got+"/"+tot;if(f===tab)b.className="on";
 b.onclick=()=>{tab=f;renderDisc()};$("tabs").append(b)});
 const L=$("list");L.textContent="";
-const rows=seen.filter(s=>tab==="all"||P[s[0]][2]===tab);
-if(!rows.length){const e=document.createElement("div");e.className="empty";e.textContent="Todavía no descubriste frases de este tipo.";L.append(e)}
+const rows=seen.filter(s=>(tab==="all"||P[s[0]][2]===tab)&&(src==="all"||P[s[0]][0]===src));
+if(!rows.length){const e=document.createElement("div");e.className="empty";e.textContent="Todavía no descubriste frases con este filtro.";L.append(e)}
 rows.forEach(([x,i])=>{
 const p=P[x],e=document.createElement("div");e.className="item";
 const q=document.createElement("q");q.textContent="“"+p[3]+"”";
@@ -206,7 +214,7 @@ renderAll();tick();setInterval(tick,1000);
 const DL={d:"¡a darlo todo!",m:"te motiva",r:"te hace pensar",x:"dice algo random"};
 const CP=(window.Capacitor&&window.Capacitor.Plugins)||{},LN=CP.LocalNotifications,PR=CP.Preferences;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
-const entry=i=>{const p=P[i];return{q:p[3],w:"De: "+p[0],t:p[1]+" "+DL[p[2]]}};
+const entry=i=>{const p=P[i];return{q:p[3],w:"De: "+p[0],t:p[1]+" "+DL[p[2]],c:p[2]}};
 const keyOf=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 async function scheduleN(){
 let pm=await LN.checkPermissions();

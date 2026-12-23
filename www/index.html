@@ -14,11 +14,15 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100vh;background:var(--bg);background:linear-gradient(160deg,var(--bg),var(--bg2)) fixed;color:var(--ink);font-family:Georgia,"Times New Roman",serif;display:flex;justify-content:center;padding:24px 16px}
 main{width:100%;max-width:640px}
 .date{font:600 13px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:center;margin:8px 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:14px;padding:32px 26px}
-.badge{display:inline-block;font:600 12px/1 system-ui,sans-serif;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:5px 11px;margin-bottom:18px}
-blockquote{margin:0;font-size:clamp(22px,5.5vw,32px);line-height:1.35}
-.who{margin-top:22px;font:600 15px/1.4 system-ui,sans-serif}
-.who span{display:block;color:var(--mut);font-weight:400}
+.card{aspect-ratio:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:24px 22px;border-radius:22px;border:1px solid var(--line);color:#fff;text-shadow:0 1px 8px rgba(10,4,24,.9);background-color:#2a1250;background-size:cover;background-repeat:no-repeat;background-image:var(--shade),var(--img);background-position:center,var(--pos,center);--shade:linear-gradient(180deg,rgba(20,8,40,0) 25%,rgba(20,8,40,.88) 100%)}
+.card[data-c="d"]{--img:url(img/w_darlo_todo.png);--pos:68% center}
+.card[data-c="m"]{--img:url(img/w_motivacion.png);--pos:58% center}
+.card[data-c="r"]{--img:url(img/w_reflexion.png);--pos:40% center}
+.card[data-c="x"]{--img:url(img/w_random.png);--pos:96% center}
+.badge{font:600 12px/1 system-ui,sans-serif;border:1px solid rgba(255,255,255,.6);background:rgba(20,8,40,.55);border-radius:99px;padding:6px 11px;margin-bottom:auto}
+blockquote{margin:16px 0 0;font-size:clamp(20px,5.5vw,32px);line-height:1.3;overflow-wrap:anywhere}
+.who{margin-top:14px;font:600 15px/1.4 system-ui,sans-serif}
+.who span{display:block;color:#d6c4ee;font-weight:400}
 .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
 button{font:600 14px system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:10px 16px;cursor:pointer}
 button.on,button.main{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -170,6 +174,7 @@ $("who").textContent="";
 $("who").append("Dueño: "+p[1]);
 const s=document.createElement("span");s.textContent="De: "+p[0];$("who").append(s);
 $("badge").textContent=T[p[2]];
+document.querySelector(".card").dataset.c=p[2];
 $("note").textContent=label}
 function showToday(){show(dailyIndex(),"Una frase por día. Mañana habrá otra.")}
 $("date").textContent=new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
